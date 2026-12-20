@@ -1,0 +1,375 @@
+:root {
+    color-scheme: dark;
+    --row-height: 40px; /* Keep in sync with ROW_HEIGHT in app.js. */
+    --bg: #1f1f23;
+    --raised: #2a2a30;
+    --hover: #313138;
+    --line: #111114;
+    --text: #d9d9dc;
+    --dim: #96969e;
+    --accent: #8fc441; /* A little lighter than Minecraft's grass green, for contrast. */
+    --star: #f2c84b;
+    --error: #ff8a7a;
+    font: 12px/1.3 'Open Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    user-select: none;
+}
+
+body.preparing,
+body.preparing * {
+    cursor: progress !important;
+}
+
+button,
+select,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+}
+
+svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+svg .fill {
+    fill: currentColor;
+    stroke: none;
+}
+
+/* Controls */
+
+header {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--line);
+    color: var(--dim);
+}
+
+.search:focus-within {
+    outline: 1px solid var(--accent);
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.tabs {
+    display: flex;
+    gap: 2px;
+}
+
+.tabs button {
+    flex: 1;
+    height: 26px;
+    border-radius: 4px;
+    color: var(--dim);
+}
+
+.tabs button:hover {
+    color: var(--text);
+}
+
+.tabs button[aria-pressed='true'] {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+select {
+    width: 100%;
+    height: 26px;
+    padding: 0 4px;
+    border: 1px solid var(--hover);
+    border-radius: 4px;
+    background: var(--raised);
+    text-overflow: ellipsis;
+}
+
+button.icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    color: var(--dim);
+}
+
+button.icon:hover:enabled {
+    background: var(--hover);
+    color: var(--text);
+}
+
+/* Sounds */
+
+main {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    outline: 0;
+}
+
+#rows {
+    position: relative;
+}
+
+#rows .row {
+    position: absolute;
+    right: 0;
+    left: 0;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--row-height);
+    padding: 0 10px;
+    cursor: grab;
+}
+
+.row:hover {
+    background: var(--raised);
+}
+
+.row.variation {
+    padding-left: 34px;
+}
+
+.row.off {
+    cursor: not-allowed;
+}
+
+.row.off > * {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+.text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.name,
+.key {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.key {
+    color: var(--dim);
+    font-size: 11px;
+}
+
+.uses {
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.variations {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 3px 0 7px;
+    border-radius: 4px;
+    background: var(--raised);
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.variations:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.variations svg {
+    width: 12px;
+    height: 12px;
+}
+
+.variations.open svg {
+    transform: rotate(90deg);
+}
+
+.star.on {
+    color: var(--star);
+}
+
+.star.on svg {
+    fill: currentColor;
+}
+
+/* Play buttons carry the category color, taken from Minecraft's map palette. */
+.play {
+    --cat: #a7a7a7;
+    color: var(--cat) !important;
+}
+
+.play.on {
+    background: var(--hover);
+}
+
+.cat-block { --cat: #c08a5e; }
+.cat-entity { --cat: #e0685f; }
+.cat-item { --cat: #e5d44c; }
+.cat-ambient { --cat: #6fa0f0; }
+.cat-music,
+.cat-music_disc { --cat: #b583e0; }
+.cat-weather { --cat: #7ccbd6; }
+.cat-ui { --cat: #8fc441; }
+
+#message {
+    max-width: 300px;
+    margin: 18vh auto 0;
+    padding: 0 20px;
+    color: var(--dim);
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#message button {
+    height: 28px;
+    padding: 0 14px;
+    border-radius: 4px;
+    background: var(--hover);
+    color: var(--text);
+}
+
+footer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px 4px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+}
+
+#count {
+    flex: 1;
+}
+
+#on-top.on {
+    color: var(--accent);
+}
+
+/* Right-click menu */
+
+#menu {
+    position: fixed;
+    z-index: 2;
+    width: min(300px, calc(100vw - 12px));
+    max-height: calc(100vh - 12px);
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--raised);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}
+
+#menu p {
+    margin: 0;
+    padding: 8px 8px 4px;
+    color: var(--dim);
+}
+
+#menu .row {
+    padding: 0 8px 0 2px;
+    border-radius: 4px;
+}
+
+#menu .row:hover {
+    background: var(--hover);
+}
+
+.action {
+    display: block;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 4px;
+    text-align: left;
+}
+
+.action:hover,
+.action:focus-visible {
+    background: var(--hover);
+}
+
+#toast {
+    position: fixed;
+    right: 10px;
+    bottom: 44px;
+    left: 10px;
+    z-index: 3;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--hover);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+    overflow-wrap: anywhere;
+}
+
+#toast.error {
+    color: var(--error);
+}

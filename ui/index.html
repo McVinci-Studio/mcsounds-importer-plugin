@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:"
+        />
+        <title>MCSounds Importer</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <svg hidden>
+            <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 4 4" /></symbol>
+            <symbol id="i-play" viewBox="0 0 16 16"><path class="fill" d="M4.5 2.5v11l9-5.5z" /></symbol>
+            <symbol id="i-stop" viewBox="0 0 16 16"><path class="fill" d="M3.5 3.5h9v9h-9z" /></symbol>
+            <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 1.8 1.9 4 4.4.6-3.2 3 .8 4.3L8 11.6l-3.9 2.1.8-4.3-3.2-3 4.4-.6z" /></symbol>
+            <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5" /></symbol>
+            <symbol id="i-pin" viewBox="0 0 16 16"><path d="M5.5 1.8h5M6.5 1.8v5L4 9.5h8L9.5 6.8v-5M8 9.5v5" /></symbol>
+            <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.8 12.8v-9.6h4.4l1.6 1.9h6.4v7.7z" /></symbol>
+        </svg>
+
+        <header>
+            <label class="search">
+                <svg><use href="#i-search" /></svg>
+                <input id="search" type="search" placeholder="Search sounds" aria-label="Search sounds" spellcheck="false" autofocus />
+            </label>
+            <div id="show" class="tabs" role="group" aria-label="Show">
+                <button data-show="all" aria-pressed="true">All</button>
+                <button data-show="favorites" aria-pressed="false">Favorites</button>
+                <button data-show="downloaded" aria-pressed="false">Downloaded</button>
+                <button data-show="disabled" aria-pressed="false">Disabled</button>
+            </div>
+            <div class="filters">
+                <select id="sort" aria-label="Sort by">
+                    <option value="name">Sort: name</option>
+                    <option value="used">Sort: most used</option>
+                    <option value="favorites">Sort: favorites</option>
+                </select>
+                <select id="category" aria-label="Category"></select>
+                <select id="version" aria-label="Minecraft version"></select>
+            </div>
+        </header>
+
+        <main id="list" tabindex="-1">
+            <div id="rows" role="list"></div>
+            <div id="message" hidden>
+                <p id="message-text"></p>
+                <button id="message-action" hidden></button>
+            </div>
+        </main>
+
+        <footer>
+            <span id="count"></span>
+            <button id="folder" class="icon" title="Open the sound folder" aria-label="Open the sound folder">
+                <svg><use href="#i-folder" /></svg>
+            </button>
+            <button id="on-top" class="icon" title="Keep this panel above Resolve" aria-label="Keep this panel above Resolve">
+                <svg><use href="#i-pin" /></svg>
+            </button>
+        </footer>
+
+        <div id="menu" role="dialog" aria-label="Quick search" hidden></div>
+        <div id="toast" role="status" hidden></div>
+
+        <script src="query.js"></script>
+        <script src="wav.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>

@@ -1,0 +1,14 @@
+{
+    "name": "mcsounds-importer",
+    "version": "0.1.0",
+    "description": "DaVinci Resolve Studio plugin: search Minecraft sounds and drag them into the timeline",
+    "private": true,
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "test": "node --test test/*.test.js"
+    },
+    "devDependencies": {
+        "electron": "36.3.2"
+    }
+}
