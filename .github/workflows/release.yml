@@ -1,0 +1,37 @@
+# Pushing a version tag such as v0.2.0 publishes a release with the plugin ZIP attached.
+name: Release
+
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Check that the tag matches the plugin version
+              run: |
+                  version="${GITHUB_REF_NAME#v}"
+                  grep -q "<Version>$version</Version>" manifest.xml
+                  grep -q "\"version\": \"$version\"" package.json
+            - run: npm test
+            - run: sh scripts/package.sh
+            - name: Publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  cat > notes.md <<'NOTES'
+                  Download **MCSounds-Importer.zip** below. You need DaVinci Resolve Studio 19.0.2 or newer.
+
+                  1. Unpack the whole ZIP.
+                  2. **Windows:** double-click `install.cmd`. **macOS:** open Terminal in the unpacked folder and run `sudo sh install.sh`.
+                  3. Restart Resolve and open **Workspace > Workflow Integrations > MCSounds Importer**.
+
+                  To install by hand, copy the `com.mcvincistudio.mcsoundsimporter` folder into Resolve's `Workflow Integration Plugins` folder.
+                  NOTES
+                  gh release create "$GITHUB_REF_NAME" dist/MCSounds-Importer.zip \
+                      --verify-tag --title "MCSounds Importer $GITHUB_REF_NAME" --notes-file notes.md --generate-notes

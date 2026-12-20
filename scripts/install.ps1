@@ -4,8 +4,14 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$source = Split-Path -Parent $PSScriptRoot
-$target = Join-Path $Destination 'com.mcvincistudio.mcsoundsimporter'
+$id = 'com.mcvincistudio.mcsoundsimporter'
+# In the release download the plugin folder sits next to this script. In the repository it is one level up.
+$source = Join-Path $PSScriptRoot $id
+if (-not (Test-Path $source)) { $source = Split-Path -Parent $PSScriptRoot }
+if (-not (Test-Path (Join-Path $source 'manifest.xml'))) {
+    throw 'The plugin files are missing. Unpack the whole ZIP first, then run the installer again.'
+}
+$target = Join-Path $Destination $id
 
 if (Test-Path $target) { Remove-Item $target -Recurse -Force }
 New-Item $target -ItemType Directory -Force | Out-Null

@@ -8,11 +8,16 @@ A DaVinci Resolve Studio plugin for finding Minecraft sounds and dragging them s
 
 You need **DaVinci Resolve Studio 19.0.2 or newer** on Windows or macOS. The free version of Resolve does not load plugins, and Resolve has no plugin support on Linux.
 
-1. Download this repository (Code > Download ZIP) and unpack it, or clone it.
-2. Run the installer from the unpacked folder:
-   - **Windows:** `powershell -ExecutionPolicy Bypass -File scripts\install.ps1`
-   - **macOS:** `sudo sh scripts/install.sh`
+1. Download [MCSounds-Importer.zip](https://github.com/McVinci-Studio/mcsounds-importer-plugin/releases/latest/download/MCSounds-Importer.zip) from the [latest release](https://github.com/McVinci-Studio/mcsounds-importer-plugin/releases/latest) and unpack the whole ZIP.
+2. Run the installer:
+   - **Windows:** double-click `install.cmd`. If Windows warns about an unknown publisher, choose **More info > Run anyway**.
+   - **macOS:** open Terminal in the unpacked folder and run `sudo sh install.sh`.
 3. Restart Resolve and open **Workspace > Workflow Integrations > MCSounds Importer**.
+
+To install by hand instead, copy the `com.mcvincistudio.mcsoundsimporter` folder from the ZIP into Resolve's plugin folder, creating it if needed:
+
+- **Windows:** `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins`
+- **macOS:** `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Workflow Integration Plugins`
 
 To update, do the same again. Your favorites, settings and sounds are kept.
 
@@ -48,6 +53,10 @@ npm install
 npm start    # runs the panel without Resolve
 npm test
 ```
+
+To install from a clone, run `scripts\install.cmd` or `sudo sh scripts/install.sh`.
+
+To publish a release, set the new version in both `manifest.xml` and `package.json`, commit, then push a matching tag such as `v0.2.0`. GitHub builds the ZIP and attaches it to the release.
 
 | Path | Contents |
 | --- | --- |
