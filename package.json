@@ -1,14 +1,49 @@
 {
     "name": "mcsounds-importer",
-    "version": "0.1.0",
-    "description": "DaVinci Resolve Studio plugin: search Minecraft sounds and drag them into the timeline",
+    "version": "0.2.0",
+    "description": "Search Minecraft sounds and drag them into DaVinci Resolve",
     "private": true,
     "main": "main.js",
     "scripts": {
         "start": "electron .",
-        "test": "node --test test/*.test.js"
+        "test": "node --test test/*.test.js",
+        "build": "electron-builder --publish never"
     },
     "devDependencies": {
-        "electron": "36.3.2"
+        "electron": "36.3.2",
+        "electron-builder": "26.18.0"
+    },
+    "productName": "MCSounds Importer",
+    "author": "McVinci Studio",
+    "build": {
+        "appId": "com.mcvincistudio.mcsoundsimporter",
+        "directories": {
+            "output": "dist"
+        },
+        "files": [
+            "main.js",
+            "preload.js",
+            "lib",
+            "ui",
+            "assets"
+        ],
+        "electronLanguages": [
+            "en-US"
+        ],
+        "win": {
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "icon": "assets/icon.png"
+        },
+        "nsis": {
+            "artifactName": "MCSounds-Importer-Setup.${ext}",
+            "include": "build/installer.nsh"
+        }
     }
 }

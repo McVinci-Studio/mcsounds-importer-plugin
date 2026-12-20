@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Catalog, buildCatalog, displayName, supportedReleases } = require('../lib/catalog');
+const companion = require('../lib/companion');
 const { Library } = require('../lib/library');
 const { Store } = require('../lib/store');
 const { query, isDisabled, usableFiles } = require('../ui/query');
@@ -165,4 +166,51 @@ test('wav has a correct header, interleaves channels, clips, and pads very short
     assert.equal(wav.readUInt32LE(24), 48000);
     assert.equal(wav.readUInt32LE(40), 4800 * 4);
     assert.deepEqual([44, 46, 48, 50].map((o) => wav.readInt16LE(o)), [32767, -32767, 32767, 0]);
+});
+
+test('the Resolve menu entry is added only where Resolve exists, and can be removed', (t) => {
+    const dir = tempDir(t);
+    assert.equal(companion.installScript(path.join(dir, 'missing')), false);
+    assert.equal(companion.installScript(dir), true);
+    assert.ok(fs.existsSync(companion.scriptPath(dir)));
+    companion.removeScript(dir);
+    assert.equal(fs.existsSync(companion.scriptPath(dir)), false);
+});
+
+test('the Resolve menu entry avoids everything the free version blocks', () => {
+    const code = fs
+        .readFileSync(path.join(__dirname, '../lib/open-from-resolve.lua'), 'utf8')
+        .replace(/--.*$/gm, '');
+    assert.doesNotMatch(code, /\bio\.|os\.execute|require|UIManager|dofile|loadfile|ffi/);
+});
+
+test('a click in Resolve is noticed once, and old or unrelated changes are ignored', async (t) => {
+    const dir = tempDir(t);
+    const file = path.join(dir, 'Profiles', 'Default', 'Fusion.prefs');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    let changes = 0;
+    const write = (request, extra = '') => {
+        fs.writeFileSync(file, `{\n\tGlobal = {\n\t\tMcVinciStudio = { OpenMCSounds = "${request}" }${extra}\n\t}\n}`);
+        const time = new Date(Date.now() + ++changes * 1000); // Make every write a visible change.
+        fs.utimesSync(file, time, time);
+    };
+    const now = () => Math.floor(Date.now() / 1000);
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 60));
+
+    write(`${now() - 3600} 1.5`);
+    let opened = 0;
+    const stop = companion.watchRequests(dir, () => opened++, 10);
+    t.after(stop);
+    await pause();
+    assert.equal(opened, 0, 'a click from an hour ago');
+    const click = `${now()} 2.5`;
+    write(click);
+    await pause();
+    assert.equal(opened, 1, 'a new click');
+    write(click, ', Other = 1');
+    await pause();
+    assert.equal(opened, 1, 'Resolve saved something else');
+    write(`${now()} 3.5`);
+    await pause();
+    assert.equal(opened, 2, 'a second click');
 });

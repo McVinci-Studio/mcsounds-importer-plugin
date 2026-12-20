@@ -1,9 +1,10 @@
 'use strict';
 
-const { app, BrowserWindow, dialog, ipcMain, nativeImage, net, screen, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, screen, shell, Tray } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Catalog } = require('./lib/catalog');
+const companion = require('./lib/companion');
 const { Library } = require('./lib/library');
 const { Store } = require('./lib/store');
 const { usableFiles } = require('./ui/query');
@@ -14,9 +15,14 @@ app.setPath(
     process.env.MCSOUNDS_DATA_DIR || path.join(app.getPath('appData'), 'McVinci Studio', 'mcsounds-importer')
 );
 
+// This code runs in two ways: loaded by Resolve Studio as a plugin, or as its own app for
+// the free version. Only the app is packaged.
+const standalone = app.isPackaged;
+const BACKGROUND_FLAG = '--background';
+
 const dragIcon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'drag.png'));
 let win = null;
-let store, catalog, library;
+let store, catalog, library, tray, stopWatching;
 
 function start() {
     const dataDir = app.getPath('userData');
@@ -27,7 +33,88 @@ function start() {
     catalog = new Catalog({ cacheDir: path.join(dataDir, 'cache'), fetch: net.fetch });
     library = new Library(store.settings.folders);
     registerHandlers();
-    createWindow();
+    if (standalone) startStandalone();
+    else createWindow();
+}
+
+// ---------- Standalone app ----------
+
+function startStandalone() {
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: 32 }));
+    tray.setToolTip('MCSounds Importer');
+    tray.on('click', showPanel);
+    updateTrayMenu();
+    if (store.settings.openFromResolve) applyOpenFromResolve();
+    if (process.argv.includes(BACKGROUND_FLAG)) return;
+    showPanel();
+    if (store.settings.openFromResolve === null) askOpenFromResolve();
+}
+
+async function askOpenFromResolve() {
+    const { response } = await dialog.showMessageBox(win, {
+        type: 'question',
+        title: 'MCSounds Importer',
+        message: 'Open this panel from inside Resolve?',
+        detail:
+            'This adds Workspace > Scripts > MCSounds Importer to Resolve. For that to work, the app ' +
+            'starts with your computer and waits in the system tray. You can change this from its tray icon.',
+        buttons: ['Yes, set it up', 'No'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+    });
+    setOpenFromResolve(response === 0);
+}
+
+function setOpenFromResolve(on) {
+    store.updateSettings({ openFromResolve: on });
+    try {
+        applyOpenFromResolve();
+    } catch (error) {
+        dialog.showErrorBox('MCSounds Importer', `Could not change Resolve's Scripts menu. ${error.message}`);
+    }
+    updateTrayMenu();
+}
+
+/** Makes the menu entry, the login item and the watcher match the setting. */
+function applyOpenFromResolve() {
+    const on = store.settings.openFromResolve;
+    const dir = companion.fusionDir({
+        platform: process.platform,
+        appData: app.getPath('appData'),
+        home: app.getPath('home'),
+    });
+    stopWatching?.();
+    stopWatching = on ? companion.watchRequests(dir, showPanel) : null;
+    // build/installer.nsh removes this login item by name when the app is uninstalled.
+    app.setLoginItemSettings({ openAtLogin: on, name: 'MCSounds Importer', args: [BACKGROUND_FLAG] });
+    if (on) companion.installScript(dir);
+    else companion.removeScript(dir);
+}
+
+function updateTrayMenu() {
+    tray.setContextMenu(
+        Menu.buildFromTemplate([
+            { label: 'Open MCSounds Importer', click: showPanel },
+            {
+                label: "Open from Resolve's Scripts menu",
+                type: 'checkbox',
+                checked: Boolean(store.settings.openFromResolve),
+                click: (item) => setOpenFromResolve(item.checked),
+            },
+            { type: 'separator' },
+            { label: 'Quit', click: () => app.quit() },
+        ])
+    );
+}
+
+// ---------- Panel ----------
+
+function showPanel() {
+    if (!win) return createWindow();
+    if (win.isMinimized()) win.restore();
+    win.moveTop();
+    win.focus();
 }
 
 function createWindow() {
@@ -52,6 +139,7 @@ function createWindow() {
     });
     win.setMenu(null);
     win.on('close', () => store.updateSettings({ bounds: win.getNormalBounds() }));
+    win.on('closed', () => (win = null));
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
     win.loadFile(path.join(__dirname, 'ui', 'index.html'));
@@ -147,12 +235,12 @@ function registerHandlers() {
 }
 
 if (app.requestSingleInstanceLock()) {
-    app.on('second-instance', () => {
-        if (!win) return;
-        if (win.isMinimized()) win.restore();
-        win.focus();
+    app.on('second-instance', (_event, argv) => {
+        if (store && !argv.includes(BACKGROUND_FLAG)) showPanel();
     });
-    app.on('window-all-closed', () => app.quit());
+    app.on('window-all-closed', () => {
+        if (!stopWatching) app.quit(); // Otherwise stay in the tray, waiting for Resolve.
+    });
     app.whenReady().then(start);
 } else {
     app.quit();
